@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+
+{% block title %}الملف الشخصي - نظام المصادقة{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-user"></i> الملف الشخصي</h3>
+                <p class="mb-0">إدارة بياناتك الشخصية</p>
+            </div>
+            <div class="card-body">
+                <!-- Profile Info Display -->
+                <div class="text-center mb-4">
+                    <div class="profile-avatar mx-auto mb-3">
+                        <i class="fas fa-user-circle fa-5x text-primary"></i>
+                    </div>
+                    <h4 class="text-primary">{{ user.full_name or 'لم يتم تحديد الاسم' }}</h4>
+                    <p class="text-muted">{{ user.email }}</p>
+                    <small class="text-muted">
+                        <i class="fas fa-calendar-alt"></i>
+                        عضو منذ: {{ user.created_at.strftime('%d/%m/%Y') if user.created_at else 'غير محدد' }}
+                    </small>
+                </div>
+
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="full_name" class="form-label">
+                                <i class="fas fa-user"></i> الاسم الكامل
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="full_name" 
+                                   name="full_name" 
+                                   value="{{ user.full_name or '' }}"
+                                   placeholder="ادخل اسمك الكامل">
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">
+                                <i class="fas fa-phone"></i> رقم الهاتف
+                            </label>
+                            <input type="tel" 
+                                   class="form-control" 
+                                   id="phone" 
+                                   name="phone" 
+                                   value="{{ user.phone or '' }}"
+                                   placeholder="05xxxxxxxx">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email_display" class="form-label">
+                            <i class="fas fa-envelope"></i> البريد الإلكتروني
+                        </label>
+                        <input type="email" 
+                               class="form-control" 
+                               id="email_display" 
+                               value="{{ user.email }}"
+                               readonly
+                               style="background-color: #f8f9fa;">
+                        <div class="form-text">لا يمكن تغيير البريد الإلكتروني</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="bio" class="form-label">
+                            <i class="fas fa-info-circle"></i> نبذة شخصية
+                        </label>
+                        <textarea class="form-control" 
+                                  id="bio" 
+                                  name="bio" 
+                                  rows="4" 
+                                  placeholder="اكتب نبذة عن نفسك">{{ user.bio or '' }}</textarea>
+                        <div class="form-text">اختياري - حد أقصى 500 حرف</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> حفظ التغييرات
+                        </button>
+                        <a href="{{ url_for('saved_data') }}" class="btn btn-outline-info">
+                            <i class="fas fa-database"></i> عرض البيانات المحفوظة
+                        </a>
+                    </div>
+                </form>
+                
+                <hr class="my-4">
+                
+                <!-- Account Statistics -->
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="border rounded p-3">
+                            <i class="fas fa-key fa-2x text-primary mb-2"></i>
+                            <h5 class="mb-0">0</h5>
+                            <small class="text-muted">كلمات مرور</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="border rounded p-3">
+                            <i class="fas fa-shield-alt fa-2x text-success mb-2"></i>
+                            <h5 class="mb-0">آمن</h5>
+                            <small class="text-muted">الحالة</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="border rounded p-3">
+                            <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                            <h5 class="mb-0">الآن</h5>
+                            <small class="text-muted">آخر نشاط</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr class="my-4">
+                
+                <!-- Quick Actions -->
+                <div class="text-center">
+                    <h6 class="mb-3">إجراءات سريعة</h6>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a href="{{ url_for('add_data') }}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> إضافة بيانات جديدة
+                        </a>
+                        <button class="btn btn-warning" onclick="changePassword()">
+                            <i class="fas fa-key"></i> تغيير كلمة المرور
+                        </button>
+                        <button class="btn btn-danger" onclick="confirmLogout()">
+                            <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تغيير كلمة المرور</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="changePasswordForm">
+                    <div class="mb-3">
+                        <label for="current_password" class="form-label">كلمة المرور الحالية</label>
+                        <input type="password" class="form-control" id="current_password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="new_password" class="form-label">كلمة المرور الجديدة</label>
+                        <input type="password" class="form-control" id="new_password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirm_new_password" class="form-label">تأكيد كلمة المرور الجديدة</label>
+                        <input type="password" class="form-control" id="confirm_new_password" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <button type="button" class="btn btn-primary">حفظ التغييرات</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Logout Confirmation Modal -->
+<div class="modal fade" id="logoutModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">تأكيد تسجيل الخروج</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>هل أنت متأكد من رغبتك في تسجيل الخروج؟</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                <a href="{{ url_for('logout') }}" class="btn btn-danger">تسجيل الخروج</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function changePassword() {
+    const modal = new bootstrap.Modal(document.getElementById('changePasswordModal'));
+    modal.show();
+}
+
+function confirmLogout() {
+    const modal = new bootstrap.Modal(document.getElementById('logoutModal'));
+    modal.show();
+}
+
+// Format phone number input
+document.getElementById('phone').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.startsWith('966')) {
+        value = value.substring(3);
+    }
+    if (value.startsWith('0')) {
+        value = value.substring(1);
+    }
+    if (value.length > 9) {
+        value = value.substring(0, 9);
+    }
+    if (value.length > 0) {
+        e.target.value = '05' + value.substring(1);
+    }
+});
+
+// Character counter for bio
+document.getElementById('bio').addEventListener('input', function(e) {
+    const maxLength = 500;
+    const currentLength = e.target.value.length;
+    const remaining = maxLength - currentLength;
+    
+    let counterElement = document.getElementById('bio-counter');
+    if (!counterElement) {
+        counterElement = document.createElement('div');
+        counterElement.id = 'bio-counter';
+        counterElement.className = 'form-text';
+        e.target.parentNode.appendChild(counterElement);
+    }
+    
+    counterElement.textContent = `${remaining} حرف متبقي`;
+    if (remaining < 50) {
+        counterElement.className = 'form-text text-warning';
+    } else {
+        counterElement.className = 'form-text text-muted';
+    }
+    
+    if (currentLength > maxLength) {
+        e.target.value = e.target.value.substring(0, maxLength);
+        counterElement.textContent = 'وصلت للحد الأقصى';
+        counterElement.className = 'form-text text-danger';
+    }
+});
+</script>
+{% endblock %}

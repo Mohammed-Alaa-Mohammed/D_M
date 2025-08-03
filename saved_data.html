@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}البيانات المحفوظة - نظام المصادقة{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-database text-primary"></i> البيانات المحفوظة</h2>
+            <a href="{{ url_for('add_data') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> إضافة بيانات جديدة
+            </a>
+        </div>
+        
+        {% if saved_items %}
+        <div class="row">
+            {% for item in saved_items %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-header bg-gradient text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">
+                                {% if item.category == 'password' %}
+                                    <i class="fas fa-key"></i>
+                                {% elif item.category == 'email' %}
+                                    <i class="fas fa-envelope"></i>
+                                {% elif item.category == 'website' %}
+                                    <i class="fas fa-globe"></i>
+                                {% elif item.category == 'social' %}
+                                    <i class="fas fa-share-alt"></i>
+                                {% elif item.category == 'banking' %}
+                                    <i class="fas fa-university"></i>
+                                {% else %}
+                                    <i class="fas fa-folder"></i>
+                                {% endif %}
+                                {{ item.category|title }}
+                            </h6>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ url_for('edit_data', data_id=item.id) }}">
+                                        <i class="fas fa-edit"></i> تعديل
+                                    </a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form method="POST" action="{{ url_for('delete_data', data_id=item.id) }}" 
+                                              onsubmit="return confirm('هل أنت متأكد من حذف هذه البيانات؟')">
+                                            <button type="submit" class="dropdown-item text-danger">
+                                                <i class="fas fa-trash"></i> حذف
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title text-truncate">{{ item.title }}</h5>
+                        
+                        {% if item.username_email %}
+                        <div class="mb-2">
+                            <small class="text-muted">المستخدم/الإيميل:</small>
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control" value="{{ item.username_email }}" readonly>
+                                <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('{{ item.username_email }}')">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if item.password %}
+                        <div class="mb-2">
+                            <small class="text-muted">كلمة المرور:</small>
+                            <div class="input-group input-group-sm">
+                                <input type="password" class="form-control password-field" value="••••••••" readonly>
+                                <button class="btn btn-outline-secondary show-password" type="button" data-password="{{ item.password }}">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('{{ item.password }}')">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if item.website_url %}
+                        <div class="mb-2">
+                            <small class="text-muted">الموقع:</small>
+                            <div class="d-flex">
+                                <input type="text" class="form-control form-control-sm me-2" value="{{ item.website_url }}" readonly>
+                                <a href="{{ item.website_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-external-link-alt"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if item.notes %}
+                        <div class="mb-2">
+                            <small class="text-muted">ملاحظات:</small>
+                            <p class="small text-muted">{{ item.notes[:100] }}{% if item.notes|length > 100 %}...{% endif %}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer text-muted">
+                        <small>
+                            <i class="fas fa-clock"></i>
+                            آخر تحديث: {{ item.updated_at[:16] if item.updated_at else item.created_at[:16] }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-5">
+            <div class="card">
+                <div class="card-body">
+                    <i class="fas fa-database fa-5x text-muted mb-4"></i>
+                    <h4>لا توجد بيانات محفوظة</h4>
+                    <p class="text-muted mb-4">ابدأ بحفظ كلمات المرور والإيميلات والبيانات المهمة</p>
+                    <a href="{{ url_for('add_data') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus"></i> إضافة أول بيانات
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Toast for copy notification -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    <div id="copyToast" class="toast hide" role="alert">
+        <div class="toast-header">
+            <i class="fas fa-check-circle text-success me-2"></i>
+            <strong class="me-auto">تم النسخ</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body">
+            تم نسخ البيانات إلى الحافظة
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Copy to clipboard function
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        // Show toast notification
+        var toastEl = document.getElementById('copyToast');
+        var toast = new bootstrap.Toast(toastEl);
+        toast.show();
+    }).catch(function(err) {
+        alert('خطأ في النسخ: ' + err);
+    });
+}
+
+// Show/hide password functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const showPasswordBtns = document.querySelectorAll('.show-password');
+    
+    showPasswordBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const passwordField = this.parentNode.querySelector('.password-field');
+            const icon = this.querySelector('i');
+            const actualPassword = this.getAttribute('data-password');
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                passwordField.value = actualPassword;
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                passwordField.type = 'password';
+                passwordField.value = '••••••••';
+                icon.className = 'fas fa-eye';
+            }
+        });
+    });
+});
+
+// Auto-refresh every 30 seconds to sync with other sessions
+setInterval(function() {
+    // Optional: Add auto-refresh logic here
+}, 30000);
+</script>
+
+<style>
+.bg-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.card {
+    transition: transform 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.password-field {
+    font-family: monospace;
+    letter-spacing: 2px;
+}
+
+.toast {
+    direction: rtl;
+}
+</style>
+{% endblock %}

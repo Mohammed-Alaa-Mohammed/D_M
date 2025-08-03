@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+{% block title %}تعديل البيانات - نظام المصادقة{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-edit"></i> تعديل البيانات</h3>
+                <p class="mb-0 text-white-50">تحديث البيانات المحفوظة</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" id="editDataForm">
+                    <div class="mb-3">
+                        <label for="category" class="form-label">
+                            <i class="fas fa-tag"></i> الفئة <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" id="category" name="category" required>
+                            <option value="">اختر فئة البيانات</option>
+                            <option value="password" {% if data_item.category == 'password' %}selected{% endif %}>كلمات مرور</option>
+                            <option value="email" {% if data_item.category == 'email' %}selected{% endif %}>إيميلات</option>
+                            <option value="website" {% if data_item.category == 'website' %}selected{% endif %}>مواقع ويب</option>
+                            <option value="social" {% if data_item.category == 'social' %}selected{% endif %}>وسائل التواصل</option>
+                            <option value="banking" {% if data_item.category == 'banking' %}selected{% endif %}>بنكية</option>
+                            <option value="work" {% if data_item.category == 'work' %}selected{% endif %}>عمل</option>
+                            <option value="personal" {% if data_item.category == 'personal' %}selected{% endif %}>شخصية</option>
+                            <option value="other" {% if data_item.category == 'other' %}selected{% endif %}>أخرى</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="title" class="form-label">
+                            <i class="fas fa-heading"></i> العنوان <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="title" name="title" 
+                               value="{{ data_item.title }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="username_email" class="form-label">
+                            <i class="fas fa-user"></i> اسم المستخدم أو الإيميل
+                        </label>
+                        <input type="text" class="form-control" id="username_email" name="username_email" 
+                               value="{{ data_item.username_email or '' }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i> كلمة المرور
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   placeholder="اتركه فارغاً إذا كنت لا تريد تغيير كلمة المرور">
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <i class="fas fa-eye" id="eyeIcon"></i>
+                            </button>
+                            <button class="btn btn-outline-info" type="button" id="generatePassword">
+                                <i class="fas fa-magic"></i> توليد
+                            </button>
+                        </div>
+                        <div class="form-text">
+                            <small class="text-info">
+                                <i class="fas fa-info-circle"></i>
+                                اترك هذا الحقل فارغاً إذا كنت لا تريد تغيير كلمة المرور الحالية
+                            </small>
+                        </div>
+                        <div class="form-text">
+                            <small id="passwordStrength" class="text-muted">
+                                قوة كلمة المرور: <span id="strengthText">-</span>
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="website_url" class="form-label">
+                            <i class="fas fa-globe"></i> رابط الموقع
+                        </label>
+                        <input type="url" class="form-control" id="website_url" name="website_url" 
+                               value="{{ data_item.website_url or '' }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">
+                            <i class="fas fa-sticky-note"></i> ملاحظات
+                        </label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3">{{ data_item.notes or '' }}</textarea>
+                        <div class="form-text">
+                            <small><span id="notesCounter">{{ (data_item.notes or '')|length }}</span>/500 حرف</small>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('saved_data') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-right"></i> إلغاء
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> حفظ التغييرات
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Current Data Info -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6><i class="fas fa-info-circle"></i> معلومات البيانات</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <small class="text-muted">تاريخ الإنشاء:</small>
+                        <p class="mb-2">{{ data_item.created_at[:16] if data_item.created_at else 'غير محدد' }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted">آخر تحديث:</small>
+                        <p class="mb-2">{{ data_item.updated_at[:16] if data_item.updated_at else 'لم يتم التحديث' }}</p>
+                    </div>
+                </div>
+                
+                {% if data_item.password %}
+                <div class="alert alert-warning mt-3">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>تنبيه:</strong> هذه البيانات تحتوي على كلمة مرور محفوظة ومشفرة.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Danger Zone -->
+        <div class="card mt-4 border-danger">
+            <div class="card-header bg-danger text-white">
+                <h6 class="mb-0"><i class="fas fa-exclamation-triangle"></i> منطقة الخطر</h6>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">حذف هذه البيانات نهائياً. هذا الإجراء لا يمكن التراجع عنه.</p>
+                <form method="POST" action="{{ url_for('delete_data', data_id=data_item.id) }}" 
+                      onsubmit="return confirmDelete()">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> حذف البيانات نهائياً
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle password visibility
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordField = document.getElementById('password');
+    const eyeIcon = document.getElementById('eyeIcon');
+    
+    togglePassword.addEventListener('click', function() {
+        const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordField.setAttribute('type', type);
+        eyeIcon.className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+    });
+    
+    // Password generator
+    const generatePasswordBtn = document.getElementById('generatePassword');
+    generatePasswordBtn.addEventListener('click', function() {
+        const length = 16;
+        const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+        let password = "";
+        for (let i = 0; i < length; i++) {
+            password += charset.charAt(Math.floor(Math.random() * charset.length));
+        }
+        passwordField.value = password;
+        passwordField.type = 'text';
+        eyeIcon.className = 'fas fa-eye-slash';
+        
+        // Trigger password strength check
+        passwordField.dispatchEvent(new Event('input'));
+    });
+    
+    // Password strength checker
+    const strengthText = document.getElementById('strengthText');
+    const passwordStrength = document.getElementById('passwordStrength');
+    
+    passwordField.addEventListener('input', function() {
+        const password = passwordField.value;
+        let strength = 0;
+        let strengthLabel = '';
+        let color = '';
+        
+        if (password === '') {
+            strengthLabel = '-';
+            color = 'text-muted';
+        } else {
+            if (password.length >= 8) strength++;
+            if (password.match(/[a-z]/)) strength++;
+            if (password.match(/[A-Z]/)) strength++;
+            if (password.match(/[0-9]/)) strength++;
+            if (password.match(/[^a-zA-Z0-9]/)) strength++;
+            
+            switch (strength) {
+                case 1:
+                    strengthLabel = 'ضعيفة جداً';
+                    color = 'text-danger';
+                    break;
+                case 2:
+                    strengthLabel = 'ضعيفة';
+                    color = 'text-warning';
+                    break;
+                case 3:
+                    strengthLabel = 'متوسطة';
+                    color = 'text-info';
+                    break;
+                case 4:
+                    strengthLabel = 'قوية';
+                    color = 'text-success';
+                    break;
+                case 5:
+                    strengthLabel = 'ممتازة';
+                    color = 'text-success fw-bold';
+                    break;
+                default:
+                    strengthLabel = 'ضعيفة';
+                    color = 'text-danger';
+            }
+        }
+        
+        strengthText.textContent = strengthLabel;
+        passwordStrength.className = `text-muted ${color}`;
+    });
+    
+    // Notes character counter
+    const notesField = document.getElementById('notes');
+    const notesCounter = document.getElementById('notesCounter');
+    const maxLength = 500;
+    
+    notesField.addEventListener('input', function() {
+        const currentLength = notesField.value.length;
+        notesCounter.textContent = currentLength;
+        
+        if (currentLength > maxLength) {
+            notesField.value = notesField.value.substring(0, maxLength);
+            notesCounter.textContent = maxLength;
+            notesCounter.className = 'text-danger';
+        } else if (currentLength > maxLength * 0.9) {
+            notesCounter.className = 'text-warning';
+        } else {
+            notesCounter.className = 'text-muted';
+        }
+    });
+    
+    // Form validation
+    const form = document.getElementById('editDataForm');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+});
+
+function confirmDelete() {
+    return confirm('هل أنت متأكد من رغبتك في حذف هذه البيانات نهائياً؟\n\nهذا الإجراء لا يمكن التراجع عنه!\n\nاكتب "حذف" للتأكيد:') && 
+           prompt('اكتب "حذف" للتأكيد:') === 'حذف';
+}
+</script>
+{% endblock %}

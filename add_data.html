@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}إضافة بيانات جديدة - نظام المصادقة{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-plus"></i> إضافة بيانات جديدة</h3>
+                <p class="mb-0 text-white-50">احفظ كلمات المرور والإيميلات والبيانات المهمة</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" id="addDataForm">
+                    <div class="mb-3">
+                        <label for="category" class="form-label">
+                            <i class="fas fa-tag"></i> الفئة <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select" id="category" name="category" required>
+                            <option value="">اختر فئة البيانات</option>
+                            <option value="password">كلمات مرور</option>
+                            <option value="email">إيميلات</option>
+                            <option value="website">مواقع ويب</option>
+                            <option value="social">وسائل التواصل</option>
+                            <option value="banking">بنكية</option>
+                            <option value="work">عمل</option>
+                            <option value="personal">شخصية</option>
+                            <option value="other">أخرى</option>
+                        </select>
+                        <div class="invalid-feedback">
+                            يرجى اختيار فئة البيانات
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="title" class="form-label">
+                            <i class="fas fa-heading"></i> العنوان <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="title" name="title" 
+                               placeholder="مثال: حساب Gmail الرئيسي" required>
+                        <div class="invalid-feedback">
+                            يرجى إدخال عنوان للبيانات
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="username_email" class="form-label">
+                            <i class="fas fa-user"></i> اسم المستخدم أو الإيميل
+                        </label>
+                        <input type="text" class="form-control" id="username_email" name="username_email" 
+                               placeholder="مثال: user@example.com">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i> كلمة المرور
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   placeholder="أدخل كلمة المرور">
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <i class="fas fa-eye" id="eyeIcon"></i>
+                            </button>
+                            <button class="btn btn-outline-info" type="button" id="generatePassword">
+                                <i class="fas fa-magic"></i> توليد
+                            </button>
+                        </div>
+                        <div class="form-text">
+                            <small id="passwordStrength" class="text-muted">
+                                قوة كلمة المرور: <span id="strengthText">-</span>
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="website_url" class="form-label">
+                            <i class="fas fa-globe"></i> رابط الموقع
+                        </label>
+                        <input type="url" class="form-control" id="website_url" name="website_url" 
+                               placeholder="https://example.com">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">
+                            <i class="fas fa-sticky-note"></i> ملاحظات
+                        </label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3" 
+                                  placeholder="أي ملاحظات إضافية..."></textarea>
+                        <div class="form-text">
+                            <small><span id="notesCounter">0</span>/500 حرف</small>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('saved_data') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-right"></i> إلغاء
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> حفظ البيانات
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Security Notice -->
+        <div class="card mt-4">
+            <div class="card-body">
+                <h6><i class="fas fa-shield-alt text-success"></i> ضمان الأمان</h6>
+                <ul class="list-unstyled mb-0 small">
+                    <li><i class="fas fa-check text-success"></i> جميع البيانات مشفرة ومحمية</li>
+                    <li><i class="fas fa-check text-success"></i> لا يمكن لأحد الوصول إليها غيرك</li>
+                    <li><i class="fas fa-check text-success"></i> تخزين آمن في قاعدة البيانات المحلية</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle password visibility
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordField = document.getElementById('password');
+    const eyeIcon = document.getElementById('eyeIcon');
+    
+    togglePassword.addEventListener('click', function() {
+        const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordField.setAttribute('type', type);
+        eyeIcon.className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+    });
+    
+    // Password generator
+    const generatePasswordBtn = document.getElementById('generatePassword');
+    generatePasswordBtn.addEventListener('click', function() {
+        const length = 16;
+        const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+        let password = "";
+        for (let i = 0; i < length; i++) {
+            password += charset.charAt(Math.floor(Math.random() * charset.length));
+        }
+        passwordField.value = password;
+        passwordField.type = 'text';
+        eyeIcon.className = 'fas fa-eye-slash';
+        
+        // Trigger password strength check
+        passwordField.dispatchEvent(new Event('input'));
+    });
+    
+    // Password strength checker
+    const strengthText = document.getElementById('strengthText');
+    const passwordStrength = document.getElementById('passwordStrength');
+    
+    passwordField.addEventListener('input', function() {
+        const password = passwordField.value;
+        let strength = 0;
+        let strengthLabel = '';
+        let color = '';
+        
+        if (password.length >= 8) strength++;
+        if (password.match(/[a-z]/)) strength++;
+        if (password.match(/[A-Z]/)) strength++;
+        if (password.match(/[0-9]/)) strength++;
+        if (password.match(/[^a-zA-Z0-9]/)) strength++;
+        
+        switch (strength) {
+            case 0:
+                strengthLabel = '-';
+                color = 'text-muted';
+                break;
+            case 1:
+                strengthLabel = 'ضعيفة جداً';
+                color = 'text-danger';
+                break;
+            case 2:
+                strengthLabel = 'ضعيفة';
+                color = 'text-warning';
+                break;
+            case 3:
+                strengthLabel = 'متوسطة';
+                color = 'text-info';
+                break;
+            case 4:
+                strengthLabel = 'قوية';
+                color = 'text-success';
+                break;
+            case 5:
+                strengthLabel = 'ممتازة';
+                color = 'text-success fw-bold';
+                break;
+        }
+        
+        strengthText.textContent = strengthLabel;
+        passwordStrength.className = `text-muted ${color}`;
+    });
+    
+    // Notes character counter
+    const notesField = document.getElementById('notes');
+    const notesCounter = document.getElementById('notesCounter');
+    const maxLength = 500;
+    
+    notesField.addEventListener('input', function() {
+        const currentLength = notesField.value.length;
+        notesCounter.textContent = currentLength;
+        
+        if (currentLength > maxLength) {
+            notesField.value = notesField.value.substring(0, maxLength);
+            notesCounter.textContent = maxLength;
+            notesCounter.className = 'text-danger';
+        } else if (currentLength > maxLength * 0.9) {
+            notesCounter.className = 'text-warning';
+        } else {
+            notesCounter.className = 'text-muted';
+        }
+    });
+    
+    // Form validation
+    const form = document.getElementById('addDataForm');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+    
+    // Auto-suggest based on category
+    const categoryField = document.getElementById('category');
+    const titleField = document.getElementById('title');
+    const websiteField = document.getElementById('website_url');
+    
+    categoryField.addEventListener('change', function() {
+        const category = categoryField.value;
+        let suggestions = {
+            'email': {
+                title: 'حساب Gmail الرئيسي',
+                website: 'https://gmail.com'
+            },
+            'social': {
+                title: 'حساب Facebook',
+                website: 'https://facebook.com'
+            },
+            'banking': {
+                title: 'حساب البنك الأهلي',
+                website: 'https://alahli.com'
+            },
+            'work': {
+                title: 'حساب العمل',
+                website: ''
+            },
+            'website': {
+                title: 'موقع مفضل',
+                website: 'https://'
+            }
+        };
+        
+        if (suggestions[category] && !titleField.value) {
+            titleField.placeholder = suggestions[category].title;
+            if (suggestions[category].website && !websiteField.value) {
+                websiteField.placeholder = suggestions[category].website;
+            }
+        }
+    });
+    
+    // Auto-focus on category field
+    categoryField.focus();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}تسجيل جديد - نظام المصادقة{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-user-plus"></i> إنشاء حساب جديد</h3>
+                <p class="mb-0 text-white-50">انضم إلينا واستفد من خدماتنا المميزة</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" id="registerForm">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope"></i> البريد الإلكتروني <span class="text-danger">*</span>
+                        </label>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               placeholder="أدخل بريدك الإلكتروني" required>
+                        <div class="invalid-feedback">
+                            يرجى إدخال بريد إلكتروني صحيح
+                        </div>
+                        <div class="valid-feedback">
+                            بريد إلكتروني صحيح!
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i> كلمة المرور <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   placeholder="أدخل كلمة المرور" required minlength="6">
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <i class="fas fa-eye" id="eyeIcon"></i>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback">
+                            كلمة المرور يجب أن تكون 6 أحرف على الأقل
+                        </div>
+                        <div class="form-text">
+                            <small id="passwordStrength" class="text-muted">
+                                قوة كلمة المرور: <span id="strengthText">ضعيفة</span>
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label">
+                            <i class="fas fa-lock"></i> تأكيد كلمة المرور <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                                   placeholder="أعد إدخال كلمة المرور" required>
+                            <button class="btn btn-outline-secondary" type="button" id="toggleConfirmPassword">
+                                <i class="fas fa-eye" id="eyeIcon2"></i>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback" id="confirmPasswordFeedback">
+                            كلمات المرور غير متطابقة
+                        </div>
+                        <div class="valid-feedback">
+                            كلمات المرور متطابقة!
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="agreeTerms" required>
+                        <label class="form-check-label" for="agreeTerms">
+                            أوافق على <a href="#" class="text-primary">الشروط والأحكام</a> <span class="text-danger">*</span>
+                        </label>
+                        <div class="invalid-feedback">
+                            يجب الموافقة على الشروط والأحكام
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                            <i class="fas fa-user-plus"></i> إنشاء الحساب
+                        </button>
+                    </div>
+                </form>
+                
+                <hr class="my-4">
+                
+                <div class="text-center">
+                    <p class="mb-2">لديك حساب بالفعل؟</p>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-success">
+                        <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                    </a>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <small class="text-muted">
+                        <i class="fas fa-shield-alt"></i>
+                        بياناتك محمية ومشفرة بأحدث التقنيات
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Security Info Card -->
+        <div class="card mt-4">
+            <div class="card-body">
+                <h6><i class="fas fa-info-circle text-info"></i> معلومات الأمان</h6>
+                <ul class="list-unstyled mb-0">
+                    <li><i class="fas fa-check text-success"></i> تشفير SSL متقدم</li>
+                    <li><i class="fas fa-check text-success"></i> حماية ضد الاختراق</li>
+                    <li><i class="fas fa-check text-success"></i> عدم مشاركة البيانات مع الغير</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle password visibility
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordField = document.getElementById('password');
+    const eyeIcon = document.getElementById('eyeIcon');
+    
+    const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
+    const confirmPasswordField = document.getElementById('confirm_password');
+    const eyeIcon2 = document.getElementById('eyeIcon2');
+    
+    togglePassword.addEventListener('click', function() {
+        const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordField.setAttribute('type', type);
+        eyeIcon.className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+    });
+    
+    toggleConfirmPassword.addEventListener('click', function() {
+        const type = confirmPasswordField.getAttribute('type') === 'password' ? 'text' : 'password';
+        confirmPasswordField.setAttribute('type', type);
+        eyeIcon2.className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+    });
+    
+    // Password strength checker
+    const strengthText = document.getElementById('strengthText');
+    const passwordStrength = document.getElementById('passwordStrength');
+    
+    passwordField.addEventListener('input', function() {
+        const password = passwordField.value;
+        let strength = 0;
+        let strengthLabel = '';
+        let color = '';
+        
+        if (password.length >= 6) strength++;
+        if (password.match(/[a-z]/)) strength++;
+        if (password.match(/[A-Z]/)) strength++;
+        if (password.match(/[0-9]/)) strength++;
+        if (password.match(/[^a-zA-Z0-9]/)) strength++;
+        
+        switch (strength) {
+            case 0:
+            case 1:
+                strengthLabel = 'ضعيفة جداً';
+                color = 'text-danger';
+                break;
+            case 2:
+                strengthLabel = 'ضعيفة';
+                color = 'text-warning';
+                break;
+            case 3:
+                strengthLabel = 'متوسطة';
+                color = 'text-info';
+                break;
+            case 4:
+                strengthLabel = 'قوية';
+                color = 'text-success';
+                break;
+            case 5:
+                strengthLabel = 'قوية جداً';
+                color = 'text-success';
+                break;
+        }
+        
+        strengthText.textContent = strengthLabel;
+        passwordStrength.className = `text-muted ${color}`;
+    });
+    
+    // Password match validation
+    function validatePasswordMatch() {
+        const password = passwordField.value;
+        const confirmPassword = confirmPasswordField.value;
+        
+        if (confirmPassword && password !== confirmPassword) {
+            confirmPasswordField.setCustomValidity('كلمات المرور غير متطابقة');
+            return false;
+        } else {
+            confirmPasswordField.setCustomValidity('');
+            return true;
+        }
+    }
+    
+    confirmPasswordField.addEventListener('input', validatePasswordMatch);
+    passwordField.addEventListener('input', validatePasswordMatch);
+    
+    // Form validation
+    const form = document.getElementById('registerForm');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity() || !validatePasswordMatch()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+    
+    // Email validation
+    const emailField = document.getElementById('email');
+    emailField.addEventListener('blur', function() {
+        const emailValue = emailField.value;
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        
+        if (emailValue && !emailRegex.test(emailValue)) {
+            emailField.setCustomValidity('يرجى إدخال بريد إلكتروني صحيح');
+        } else {
+            emailField.setCustomValidity('');
+        }
+    });
+    
+    // Auto-focus on email field
+    emailField.focus();
+});
+</script>
+{% endblock %}

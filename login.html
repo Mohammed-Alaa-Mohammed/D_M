@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}تسجيل الدخول - نظام المصادقة{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-sign-in-alt"></i> تسجيل الدخول</h3>
+                <p class="mb-0 text-white-50">ادخل إلى حسابك للمتابعة</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" id="loginForm">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope"></i> البريد الإلكتروني
+                        </label>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               placeholder="أدخل بريدك الإلكتروني" required>
+                        <div class="invalid-feedback">
+                            يرجى إدخال بريد إلكتروني صحيح
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i> كلمة المرور
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   placeholder="أدخل كلمة المرور" required>
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <i class="fas fa-eye" id="eyeIcon"></i>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback">
+                            يرجى إدخال كلمة المرور
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="rememberMe">
+                        <label class="form-check-label" for="rememberMe">
+                            تذكرني
+                        </label>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                        </button>
+                    </div>
+                </form>
+                
+                <hr class="my-4">
+                
+                <div class="text-center">
+                    <p class="mb-2">لا تملك حساباً؟</p>
+                    <a href="{{ url_for('register') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-user-plus"></i> إنشاء حساب جديد
+                    </a>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <small class="text-muted">
+                        <i class="fas fa-shield-alt"></i>
+                        تسجيل دخول آمن ومشفر
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Help Card -->
+        <div class="card mt-4">
+            <div class="card-body text-center">
+                <h6><i class="fas fa-question-circle"></i> تحتاج مساعدة؟</h6>
+                <p class="mb-2">إذا واجهت أي مشكلة في تسجيل الدخول</p>
+                <a href="https://wa.me/+966538886324" class="whatsapp-btn" target="_blank">
+                    <i class="fab fa-whatsapp"></i> تواصل معنا
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle password visibility
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordField = document.getElementById('password');
+    const eyeIcon = document.getElementById('eyeIcon');
+    
+    togglePassword.addEventListener('click', function() {
+        const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordField.setAttribute('type', type);
+        
+        if (type === 'password') {
+            eyeIcon.className = 'fas fa-eye';
+        } else {
+            eyeIcon.className = 'fas fa-eye-slash';
+        }
+    });
+    
+    // Form validation
+    const form = document.getElementById('loginForm');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+    
+    // Email validation
+    const emailField = document.getElementById('email');
+    emailField.addEventListener('blur', function() {
+        const emailValue = emailField.value;
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        
+        if (emailValue && !emailRegex.test(emailValue)) {
+            emailField.setCustomValidity('يرجى إدخال بريد إلكتروني صحيح');
+        } else {
+            emailField.setCustomValidity('');
+        }
+    });
+    
+    // Auto-focus on email field
+    emailField.focus();
+});
+</script>
+{% endblock %}
+</script>
